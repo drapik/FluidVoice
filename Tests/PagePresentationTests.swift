@@ -4,7 +4,48 @@ import SwiftUI
 @main
 struct PagePresentationTests {
     @MainActor
-    static func main() {
+    static func drainToolbarQueue() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
+    /// Keep a live SwiftUI observer while tearing down the cached page's
+    /// hosting view, matching the production GraphHost.invalidate stack.
+    @MainActor
+    static func exerciseHostingViewTeardown() async {
+        _ = NSApplication.shared
+        let store = FluidPageToolbarStore()
+        let toolbar = NSHostingView(rootView: FluidPageToolbarActions(store: store, page: .stats))
+        toolbar.frame = NSRect(x: 0, y: 0, width: 180, height: 48)
+        _ = toolbar.fittingSize
+        for i in 1 ... 100 {
+            var host: NSHostingView<AnyView>? = autoreleasepool {
+                let page = Text("Page \(i)").fluidPageActions { Button("Action") {} }
+                    .environment(\.fluidPageToolbarPage, .stats)
+                    .environment(\.fluidPageToolbarStore, store)
+                let host = NSHostingView(rootView: AnyView(page))
+                host.frame = NSRect(x: 0, y: 0, width: 450, height: 300)
+                _ = host.fittingSize
+                host.layoutSubtreeIfNeeded()
+                return host
+            }
+            await drainToolbarQueue()
+            precondition(store.actions[.stats] != nil, "not installed")
+            _ = toolbar.fittingSize
+            weak let weakHost = host
+            autoreleasepool { host = nil }
+            for _ in 0 ..< 5 where weakHost != nil || store.actions[.stats] != nil {
+                await drainToolbarQueue()
+            }
+            precondition(weakHost == nil, "not released")
+            precondition(store.actions[.stats] == nil, "not removed")
+        }
+    }
+
+    @MainActor
+    static func main() async {
+        await exerciseHostingViewTeardown()
         let destinations = SidebarItem.allCases
         var checks = 0
         func check(_ value: Bool, _ message: String) {
@@ -89,11 +130,49 @@ struct PagePresentationTests {
         modelSettings.present(.shortcuts, returningTo: .models)
         check(modelSettings.dismiss() == .models, "Settings opened from a Models detail returns to Models")
         let store = FluidPageToolbarStore()
-        store.publish(AnyView(EmptyView()), for: .stats)
-        store.publish(AnyView(EmptyView()), for: .changelog)
-        store.publish(nil, for: .stats)
+        let stats = FluidPageToolbarAnchorView()
+        stats.store = store
+        stats.page = .stats
+        stats.actions = AnyView(EmptyView())
+        stats.scheduleSync()
+        store.publish(AnyView(EmptyView()), for: .changelog, owner: UUID())
+        await drainToolbarQueue()
+        check(store.actions[.stats] != nil, "Toolbar actions appear after sync")
+        var publications = 0
+        let observation = store.objectWillChange.sink { publications += 1 }
+        defer { observation.cancel() }
+        stats.scheduleSync()
+        stats.detach()
+        check(publications == 0, "Teardown must not notify SwiftUI during graph invalidation")
+        await drainToolbarQueue()
+        check(publications == 1, "A pending sync must not publish after teardown")
         check(store.actions[.stats] == nil, "A page must be able to clear its own actions")
         check(store.actions[.changelog] != nil, "Clearing one page must keep another page's actions")
+        let previous = FluidPageToolbarAnchorView()
+        previous.store = store
+        previous.page = .stats
+        previous.actions = AnyView(EmptyView())
+        previous.scheduleSync()
+        await drainToolbarQueue()
+        let reopened = FluidPageToolbarAnchorView()
+        reopened.store = store
+        reopened.page = .stats
+        reopened.actions = AnyView(EmptyView())
+        reopened.scheduleSync()
+        previous.detach()
+        await drainToolbarQueue()
+        check(store.actions[.stats] != nil, "Late removal cannot clear the replacement toolbar")
+        reopened.detach()
+        await drainToolbarQueue()
+        check(store.actions[.stats] == nil, "The replacement can remove its own actions")
+        let cancelled = FluidPageToolbarAnchorView()
+        cancelled.store = store
+        cancelled.page = .stats
+        cancelled.actions = AnyView(EmptyView())
+        cancelled.scheduleSync()
+        cancelled.detach()
+        await drainToolbarQueue()
+        check(store.actions[.stats] == nil, "Dismantling before the first sync must not leave orphan actions")
         var presentations = 0
         let prewarm = FluidPagePrewarmState()
         prewarm.whenPresented { presentations += 1 }

@@ -17,6 +17,7 @@
 - Настройки встреч находятся в `MeetingRecordingSettings`, `MeetingTranscriptionView`, `MeetingModels` и ключе `UseGigaAMForRussianMeetings`. Проверь запуск из меню, окна, уведомления и повторную обработку.
 - Сохраняй Release-имя `FluidVoice GigaAM.app`, bundle ID `tech.litec.FluidVoiceGigaAM`, прежнюю команду Apple Development и подпись. Сессии, индекс, база истории и аудио форка лежат отдельно в `~/Library/Application Support/FluidVoice-GigaAM`. CLI должен читать тот же каталог. Кеши моделей могут быть общими. Не меняй установленный оригинал и его записи. Не перезапускай приложения во время записи.
 - `SimpleUpdater` блокирует установку оригинальных релизов поверх форка. Не включай такую установку. Сборка из открытого кода не содержит закрытую Fluid Intelligence.
+- В `FluidPageLayout.swift` не публикуй изменения `@Published` синхронно из `dismantleNSView`. Это приводило к SIGABRT при уничтожении NSHostingView. После слияния проверь отложенную очистку панели и смену владельца страницы через `Tests/run_page_presentation_tests.sh`.
 
 ## Обновление и проверка
 
