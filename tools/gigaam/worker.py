@@ -73,7 +73,8 @@ def vars_for_word(word):
 
 
 def main(mode):
-    torch.set_num_threads(2 if mode == "live" else 4)
+    # Small live packets run faster without an intra-op thread pool on Apple Silicon.
+    torch.set_num_threads(1 if mode == "live" else 4)
     if mode == "setup":
         Live()
         Final()
