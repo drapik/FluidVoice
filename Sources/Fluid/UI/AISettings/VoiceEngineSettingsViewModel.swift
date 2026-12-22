@@ -149,6 +149,8 @@ final class VoiceEngineSettingsViewModel: ObservableObject {
             models = models.filter { $0.provider == .cohere }
         case .openai:
             models = models.filter { $0.provider == .openai }
+        case .sber:
+            models = models.filter { $0.provider == .sber }
         case .qwen:
             models = models.filter { $0.provider == .qwen }
         }
@@ -397,6 +399,8 @@ final class VoiceEngineSettingsViewModel: ObservableObject {
     var modelDescriptionText: String {
         let model = self.settings.selectedSpeechModel
         switch model {
+        case .gigaAM:
+            return model.cardDescription
         case .appleSpeech:
             return "Apple Speech (Legacy) uses built-in macOS speech recognition. No model download required, works on Intel and Apple Silicon."
         case .appleSpeechAnalyzer:

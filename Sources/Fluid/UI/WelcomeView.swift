@@ -7,6 +7,12 @@ import SwiftUI
 enum OnboardingModelRecommendation {
     static func defaultRoutes(forLanguageID languageID: String, from availableRoutes: [VoiceEngineLanguageRoute], memoryBytes: UInt64) -> [VoiceEngineLanguageRoute] {
         guard let first = availableRoutes.first else { return [] }
+        if let gigaAM = availableRoutes.first(where: { $0.model == .gigaAM }), GigaAMWorker.installed {
+            let standard = availableRoutes.filter { $0.model != .gigaAM }
+            guard let alternative = defaultRoutes(forLanguageID: languageID, from: standard, memoryBytes: memoryBytes).first
+            else { return [gigaAM] }
+            return languageID == "ru" ? [gigaAM, alternative] : [alternative, gigaAM]
+        }
         if let model = DashboardModelRecommendationPolicy.speechModel(
             memoryBytes: memoryBytes, language: languageID, available: availableRoutes.map(\.model)
         ), let route = availableRoutes.first(where: { $0.model == model }) {
@@ -1580,6 +1586,11 @@ struct OnboardingFlowView: View {
 
             if model.hasPerformanceRatings {
                 self.onboardingModelFeaturePanel(for: model)
+            } else if model == .gigaAM {
+                Text(model.cardDescription)
+                    .font(self.theme.typography.bodySmallStrong)
+                    .foregroundStyle(Color.white.opacity(0.76))
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 0)

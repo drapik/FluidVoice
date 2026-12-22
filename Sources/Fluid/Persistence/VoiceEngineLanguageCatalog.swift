@@ -258,6 +258,9 @@ enum VoiceEngineLanguageCatalog {
 
     private static func routeCandidates(for language: VoiceEngineLanguage) -> [VoiceEngineLanguageRoute] {
         var routes: [VoiceEngineLanguageRoute] = []
+        if language.id == "ru" || language.id == "en" {
+            routes.append(Self.route(language, .gigaAM, .automatic))
+        }
 
         if language.id == "en" {
             routes.append(Self.route(language, .parakeetTDTv2, .automatic))

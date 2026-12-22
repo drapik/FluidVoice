@@ -75,6 +75,7 @@ enum SpeechProviderFilter: String, CaseIterable, Identifiable {
     case apple = "Apple"
     case cohere = "Cohere"
     case openai = "OpenAI"
+    case sber = "Sber"
     case qwen = "Qwen"
 
     var id: String {

@@ -15,8 +15,10 @@ ffmpeg -loglevel error -i "$dir/remote.aiff" -ac 1 -ar 16000 -f f32le "$dir/remo
     sed -n '/^nonisolated protocol MeetingLiveRecognizer:/,/^}/p' "$src/LiveTranscription/MeetingLiveTrackEngine.swift"
     sed -n '/^nonisolated protocol MeetingParakeetASRSession:/,/^}/p' "$src/Backend/MeetingParakeetNemotronRuntime.swift"
     sed -n '/^nonisolated struct ASRWordTiming {/,/^}/p' "$src/../TranscriptionProvider.swift"
+    sed -n '/^nonisolated enum ModelPreparationPhase:/,/^}/p; /^nonisolated struct ModelPreparationProgress:/,/^}/p; /^protocol TranscriptionProvider {/,$p' "$src/../TranscriptionProvider.swift"
     echo 'struct ASRTranscriptionResult { let text: String }'
 } > "$dir/Contracts.swift"
 swiftc -parse-as-library -enable-upcoming-feature MemberImportVisibility -default-isolation MainActor "$dir/Contracts.swift" "$src/GigaAMWorker.swift" \
-    "$src/GigaAMMeetingASR.swift" tools/gigaam/Smoke.swift -o "$dir/test"
+    "$src/GigaAMMeetingASR.swift" "$src/../GigaAMProvider.swift" tools/gigaam/Smoke.swift -o "$dir/test"
+cp "${1:-tools/gigaam/worker.py}" "$dir/gigaam_worker.py"
 "$dir/test" "$dir/sample.raw" "${1:-tools/gigaam/worker.py}" "$dir/remote.raw"

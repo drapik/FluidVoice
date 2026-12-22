@@ -15,6 +15,7 @@ final class SpeechModelInstallationSnapshot: ObservableObject {
 
     nonisolated struct Probe {
         nonisolated enum Kind {
+            case gigaAM
             case builtIn
             case parakeet(ParakeetSpeechModelCatalog.Descriptor)
             case realtime(folder: String, requiredModels: [String])
@@ -237,6 +238,7 @@ final class SpeechModelInstallationSnapshot: ObservableObject {
                 kind = .whisper(file: file, expectedBytes: model.expectedDownloadBytes)
             } else {
                 switch model {
+                case .gigaAM: kind = .gigaAM
                 case .appleSpeech, .appleSpeechAnalyzer:
                     kind = .builtIn
                 case .parakeetRealtime:
@@ -276,6 +278,7 @@ final class SpeechModelInstallationSnapshot: ObservableObject {
             try Task.checkCancellation()
             let exists: Bool
             switch probe.kind {
+            case .gigaAM: exists = GigaAMWorker.installed
             case .builtIn:
                 exists = true
             case let .parakeet(descriptor):

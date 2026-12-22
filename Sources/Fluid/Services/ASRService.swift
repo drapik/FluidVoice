@@ -1102,6 +1102,7 @@ final class ASRService: ObservableObject {
     private var externalCoreMLProvider: ExternalCoreMLTranscriptionProvider?
     private var cohereV2Providers: [SettingsStore.SpeechModel: CohereV2Provider] = [:]
     private var nemotronProviders: [NemotronProvider.Mode: NemotronProvider] = [:]
+    private var gigaAMProvider: GigaAMProvider?
     private var whisperProvider: WhisperProvider?
     private var appleSpeechProvider: AppleSpeechProvider?
     /// Stored as Any? because @available cannot be applied to stored properties
@@ -1217,6 +1218,7 @@ final class ASRService: ObservableObject {
         self.externalCoreMLProvider = nil
         self.cohereV2Providers.removeAll()
         self.nemotronProviders.removeAll()
+        self.gigaAMProvider = nil
         self.whisperProvider = nil
         self.appleSpeechProvider = nil
         self._appleSpeechAnalyzerProvider = nil
@@ -1242,6 +1244,11 @@ final class ASRService: ObservableObject {
                 // Fallback to legacy Apple Speech on older macOS
                 return self.getAppleSpeechProvider()
             }
+        case .gigaAM:
+            if let gigaAMProvider { return gigaAMProvider }
+            let provider = GigaAMProvider()
+            self.gigaAMProvider = provider
+            return provider
         case .appleSpeech:
             return self.getAppleSpeechProvider()
         case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro:
@@ -1386,6 +1393,8 @@ final class ASRService: ObservableObject {
             } else {
                 return AppleSpeechProvider()
             }
+        case .gigaAM:
+            return GigaAMProvider()
         case .appleSpeech:
             return AppleSpeechProvider()
         case .parakeetTDT, .parakeetTDTv2, .fluidParakeetMini, .fluidParakeetPico, .fluidParakeetPro:
@@ -1614,6 +1623,7 @@ final class ASRService: ObservableObject {
         self.externalCoreMLProvider = nil
         self.cohereV2Providers.removeAll()
         self.nemotronProviders.removeAll()
+        self.gigaAMProvider = nil
         self.whisperProvider = nil
         self.appleSpeechProvider = nil
         self._appleSpeechAnalyzerProvider = nil
@@ -4321,6 +4331,7 @@ final class ASRService: ObservableObject {
         self.externalCoreMLProvider = nil
         self.cohereV2Providers.removeAll()
         self.nemotronProviders.removeAll()
+        self.gigaAMProvider = nil
         self.whisperProvider = nil
         self.appleSpeechProvider = nil
         self._appleSpeechAnalyzerProvider = nil
