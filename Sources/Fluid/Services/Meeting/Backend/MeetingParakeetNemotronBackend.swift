@@ -63,7 +63,15 @@ final class MeetingParakeetNemotronBackend: MeetingTranscriptionBackend {
         }
         // The pinned meeting provider policy rejects unsupported requested options explicitly
         // (plan §5): no coercion of another model or feature into this backend.
-        _ = try MeetingProviderOptions.resolve(request.configuration)
+        let config = request.configuration
+        if config.asrModel == GigaAMWorker.modelID {
+            guard config.languageCode == "ru" else { throw MeetingProviderOptionsError.unsupportedLanguageCode(config.languageCode) }
+            guard !config.vocabularyBoostingEnabled, !config.pronunciationMatchingEnabled, !config.experimentalUnifiedFinalEnabled
+            else { throw MeetingProviderOptionsError.unsupportedFeature("GigaAM enhancements") }
+            guard GigaAMWorker.installed else { throw GigaAMWorker.Failure.missing }
+        } else {
+            _ = try MeetingProviderOptions.resolve(config)
+        }
         // Model readiness is a precondition of planning; execute performs no downloads.
         let artifact = try self.modelLocator.locate()
         let plan = MeetingBackendPlan(request: request, descriptor: self.descriptor)

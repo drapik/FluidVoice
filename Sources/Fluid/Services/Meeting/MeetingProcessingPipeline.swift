@@ -1446,13 +1446,15 @@ final class MeetingProcessingPipeline: MeetingProcessingControlling {
         // The request is frozen first, so the host capability handed to the factory can be bound to
         // this exact value.
         let dictionaryEntries = self.dictionaryEntriesProvider()
-        let preferredModel = try await backendID == .parakeetNemotron ? self.preferredASRModelProvider() : nil
+        let useGigaAM = backendID == .parakeetNemotron && GigaAMWorker.selected(session.languageCode)
+        let preferredModel = try await backendID == .parakeetNemotron && !useGigaAM ? self.preferredASRModelProvider() : nil
         try Task.checkCancellation()
         let request = MeetingBackendRequest(
             attemptID: Self.resolvedAttemptID(session: session),
             session: session,
             sessionDirectory: sessionDirectory,
             configuration: MeetingFinalProcessingConfiguration(
+                asrModel: useGigaAM ? GigaAMWorker.modelID : nil,
                 preferredASRModel: preferredModel,
                 languageCode: session.languageCode,
                 customDictionaryRewritingEnabled: !dictionaryEntries.isEmpty,

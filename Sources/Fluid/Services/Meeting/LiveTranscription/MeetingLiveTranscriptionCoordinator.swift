@@ -84,8 +84,9 @@ final nonisolated class MeetingLiveTranscriptionCoordinator: @unchecked Sendable
     }
 
     func start(mode: MeetingCaptureMode, languageCode: String = "en") {
-        guard languageCode == "en" else {
-            self.publish { $0.settingAvailability(.unavailable(reason: "Live captions support English only. Your transcript will be generated after recording.")) }
+        let gigaAM = GigaAMWorker.selected(languageCode)
+        guard languageCode == "en" || gigaAM else {
+            self.publish { $0.settingAvailability(.unavailable(reason: "Live captions require English or Russian with GigaAM. Your transcript will be generated after recording.")) }
             return
         }
         #if arch(arm64)
@@ -100,12 +101,12 @@ final nonisolated class MeetingLiveTranscriptionCoordinator: @unchecked Sendable
         self.diag(
             "[live] starting engines mode=\(mode) physicalMemory=\(ProcessInfo.processInfo.physicalMemory / 1_073_741_824)GB"
         )
-        let microphone = MeetingLiveTrackEngine(kind: .microphone)
+        let microphone = MeetingLiveTrackEngine(kind: .microphone, recognizer: gigaAM ? GigaAMLiveRecognizer() : nil)
         self.stateLock.withLock { self.microphoneEngine = microphone }
         self.launch(microphone)
 
         if mode.capturesComputerAudio {
-            let application = MeetingLiveTrackEngine(kind: .applicationAudio)
+            let application = MeetingLiveTrackEngine(kind: .applicationAudio, recognizer: gigaAM ? GigaAMLiveRecognizer() : nil)
             self.stateLock.withLock { self.applicationEngine = application }
             self.launch(application)
         }

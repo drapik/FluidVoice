@@ -82,7 +82,7 @@ actor MeetingSessionStore: MeetingSessionStoring {
             ).first ?? fileManager.homeDirectoryForCurrentUser
                 .appendingPathComponent("Library/Application Support", isDirectory: true)
             self.rootDirectory = applicationSupport
-                .appendingPathComponent("FluidVoice", isDirectory: true)
+                .appendingPathComponent("FluidVoice-GigaAM", isDirectory: true)
                 .appendingPathComponent("Meetings", isDirectory: true)
         }
 

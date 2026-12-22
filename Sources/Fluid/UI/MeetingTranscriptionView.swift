@@ -49,6 +49,7 @@ struct MeetingTranscriptionSetupDraft: Equatable {
     var selectedMicrophoneID: String?
     /// Once true, the default title stops following the selected application/mode.
     var languageCode: String
+    var useGigaAM = GigaAMWorker.selected("ru")
     var titleWasEdited = false
     var autoDetectEnabled: Bool
     var browserDetectionEnabled: Bool
@@ -1525,6 +1526,7 @@ struct MeetingTranscriptionView: View {
         defaults.microphoneCoreAudioUID = microphone.identity.coreAudioUID
         defaults.microphoneRole = .unknown
         defaults.languageCode = self.setupDraft.languageCode
+        UserDefaults.standard.set(self.setupDraft.useGigaAM, forKey: GigaAMWorker.preference)
         let recentApplication = self.setupDraft.applicationSelectionWasEdited
             ? (self.setupDraft.usesAutomaticApplication ? nil : application?.identity)
             : settings.meetingRecentApplication

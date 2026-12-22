@@ -9,7 +9,7 @@ import Foundation
 nonisolated enum FluidServeMeetings {
     static let toolName = "fluidvoice"
     static let accessDefaultsKey = "FluidServeMeetingAccessEnabled"
-    static let releaseBundleIdentifier = "com.FluidApp.app"
+    static let releaseBundleIdentifier = "tech.litec.FluidVoiceGigaAM"
 
     struct Speaker: Decodable, Equatable {
         var id: UUID
@@ -117,7 +117,7 @@ nonisolated enum FluidServeMeetings {
         let applicationSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support", isDirectory: true)
         return applicationSupport
-            .appendingPathComponent("FluidVoice", isDirectory: true)
+            .appendingPathComponent("FluidVoice-GigaAM", isDirectory: true)
             .appendingPathComponent("Meetings", isDirectory: true)
     }
 

@@ -72,7 +72,8 @@ run_public_build() {
     local -a build_args=(
         -project Fluid.xcodeproj
         -scheme Fluid
-        -configuration Debug
+        -configuration Release
+        -jobs 4 -onlyUsePackageVersionsFromResolvedFile -skipPackageUpdates
         -destination 'platform=macOS'
         -derivedDataPath "${DERIVED_DATA_PATH}"
         build
@@ -121,10 +122,10 @@ EOF
     fi
 
     echo "Running signed public FluidVoice build..."
-    echo "Build product: ${DERIVED_DATA_PATH}/Build/Products/Debug/FluidVoice Debug.app"
+    echo "Build product: ${DERIVED_DATA_PATH}/Build/Products/Release/FluidVoice GigaAM.app"
     xcodebuild "${build_args[@]}" DEVELOPMENT_TEAM="${development_team}"
 
-    app_path="${DERIVED_DATA_PATH}/Build/Products/Debug/FluidVoice Debug.app"
+    app_path="${DERIVED_DATA_PATH}/Build/Products/Release/FluidVoice GigaAM.app"
     ctranscribe_framework="${app_path}/Contents/Frameworks/CTranscribe.framework"
     if [ ! -d "${app_path}" ]; then
         echo "Signed build product is missing: ${app_path}" >&2
@@ -176,6 +177,7 @@ EOF
         exit 1
     fi
 
+    cp tools/gigaam/worker.py "${app_path}/Contents/Resources/gigaam_worker.py"
     echo "Re-signing the app while preserving its existing entitlements..."
     if [ -s "${entitlements_file}" ]; then
         if ! codesign --force --sign "${signing_identity_hash}" \

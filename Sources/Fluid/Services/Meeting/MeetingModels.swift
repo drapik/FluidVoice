@@ -156,7 +156,8 @@ nonisolated struct MeetingRecordingDefaults: Codable, Equatable {
         applicationBundleIdentifier: nil,
         microphoneCaptureDeviceID: nil,
         microphoneCoreAudioUID: nil,
-        microphoneRole: .unknown
+        microphoneRole: .unknown,
+        languageCode: "ru"
     )
 
     func savedApplication(in identities: [MeetingApplicationIdentity]) -> MeetingApplicationIdentity? {

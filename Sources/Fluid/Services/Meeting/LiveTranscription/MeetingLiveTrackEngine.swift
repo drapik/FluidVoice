@@ -191,8 +191,14 @@ actor MeetingLiveTrackEngine {
                 try Task.checkCancellation()
                 // Shares FluidAudio's default cache dir, so a Parakeet Flash download for
                 // dictation already satisfies this — first-run cost is paid at most once.
-                try await MeetingModelPreparationQueue.shared.run {
+                if manager is GigaAMLiveRecognizer {
+                    // Independent local workers read immutable files. Loading them
+                    // sequentially can cost the second track its first few seconds.
                     try await manager.prepareModels()
+                } else {
+                    try await MeetingModelPreparationQueue.shared.run {
+                        try await manager.prepareModels()
+                    }
                 }
                 guard !Task.isCancelled else { return }
                 await self.warmUp()

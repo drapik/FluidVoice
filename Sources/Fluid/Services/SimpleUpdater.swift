@@ -426,12 +426,20 @@ final class SimpleUpdater: ObservableObject {
         return (latestVersion > current, latestTag)
     }
 
+    // Upstream release archives do not include the Russian meeting engine.
+    private var isGigaAMFork: Bool { Bundle.main.bundleIdentifier == "tech.litec.FluidVoiceGigaAM" }
+
     func checkForUpdatesAutomatically() {
+        guard !isGigaAMFork else { return }
         guard self.updateDefaults.object(forKey: SettingsStore.UpdateKeys.autoUpdateCheckEnabled) as? Bool ?? true else { return }
         self.startUpdateCheck(explicit: false)
     }
 
     func checkForUpdatesManually() {
+        guard !isGigaAMFork else {
+            showUpdateCheckResult(title: "FluidVoice GigaAM", message: "Update this fork from source to keep Russian captions. See AGENTS.md.")
+            return
+        }
         self.startUpdateCheck(explicit: true)
     }
 
@@ -686,6 +694,7 @@ final class SimpleUpdater: ObservableObject {
     }
 
     private func installReleaseArchive(_ release: GHRelease, repo: String) async throws {
+        guard !isGigaAMFork else { throw SimpleUpdateError.noSuitableRelease }
         let rawVersion = release.tag_name.hasPrefix("v") ? String(release.tag_name.dropFirst()) : release.tag_name
         guard let asset = self.releaseArchiveAsset(release, repo: repo) else { throw SimpleUpdateError.noAsset }
 

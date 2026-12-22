@@ -1,3 +1,5 @@
+> **FluidVoice GigaAM fork (Apple Silicon)** — Local Russian live captions and final transcripts in FluidMeet. Use the `feature/gigaam-ru` branch, run `tools/gigaam/setup.sh`, then `./build.sh public`. The resulting app is `DerivedData/Build/Products/Release/FluidVoice GigaAM.app`. Choose Russian in Recording settings and enable GigaAM v4. See [maintenance and tests](AGENTS.md). The upstream downloads below do not include this integration.
+
 # FluidVoice
 
 <p align="center">

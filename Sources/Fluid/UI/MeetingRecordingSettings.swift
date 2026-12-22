@@ -211,7 +211,7 @@ struct MeetingRecordingSettings: View {
             MeetingSettingsGroup(title: "Transcript language") {
                 MeetingAdaptiveSetupRow(
                     title: "Language",
-                    detail: "Final transcripts support 25 languages. Live captions are English-only."
+                    detail: "Live captions support English and Russian (GigaAM). Final transcripts support 25 languages."
                 ) {
                     Menu {
                         Picker("Meeting language", selection: self.$draft.languageCode) {
@@ -225,6 +225,18 @@ struct MeetingRecordingSettings: View {
                     }
                     .fluidDropdownStyle(fillsWidth: true)
                     .accessibilityLabel("Meeting transcript language")
+                }
+                if self.draft.languageCode == "ru" {
+                    MeetingAdaptiveSetupRow(
+                        title: "GigaAM v4",
+                        detail: GigaAMWorker.installed
+                            ? "Local Russian live captions and final transcripts. Turn off for Fluid Speech without live captions."
+                            : "Local model missing. Run tools/gigaam/setup.sh or turn off for Fluid Speech."
+                    ) {
+                        Toggle("Use GigaAM v4", isOn: self.$draft.useGigaAM)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                    }
                 }
             }
 

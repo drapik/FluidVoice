@@ -122,15 +122,13 @@ final class TranscriptionHistoryWriter: @unchecked Sendable {
     private let url: URL
     private let legacyKey = "TranscriptionHistoryEntries"
 
-    /// `otherInstallDefaults` lists the installs sharing a custom `url`. Release and Debug keep separate
-    /// defaults but share the default database and audio folder.
+    /// `otherInstallDefaults` lists the installs sharing a custom `url`. Do not import the official
+    /// app’s history into the fork or prune its audio.
     init(defaults: UserDefaults = .standard, url: URL? = nil, otherInstallDefaults: [UserDefaults] = []) {
         self.defaults = defaults
         self.url = url ?? URL(fileURLWithPath: NSHomeDirectory())
-            .appendingPathComponent("Library/Application Support/FluidVoice/TranscriptionHistory.sqlite3")
-        self.otherInstallDefaults = url != nil ? otherInstallDefaults : ["com.FluidApp.app", "com.FluidApp.app.debug"]
-            .filter { $0 != Bundle.main.bundleIdentifier }
-            .compactMap { UserDefaults(suiteName: $0) }
+            .appendingPathComponent("Library/Application Support/FluidVoice-GigaAM/TranscriptionHistory.sqlite3")
+        self.otherInstallDefaults = otherInstallDefaults
     }
 
     /// Legacy history left in defaults (unreadable, rewritten during a load, or not yet imported by another

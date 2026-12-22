@@ -200,6 +200,11 @@ final nonisolated class MeetingParakeetNemotronRuntime: MeetingParakeetNemotronR
         configuration: MeetingFinalProcessingConfiguration,
         body: @escaping @Sendable (any MeetingParakeetASRSession) async throws -> MeetingParakeetPhaseResult
     ) async throws -> MeetingParakeetPhaseResult {
+        if configuration.asrModel == GigaAMWorker.modelID {
+            let worker = GigaAMWorker(.final)
+            try await worker.start()
+            return try await body(GigaAMFinalSession(worker: worker))
+        }
         let asrService = await self.asrServiceProvider()
         return try await asrService.withPreparedMeetingASR(
             attemptID: attemptID,
